@@ -1,0 +1,23 @@
+//0x5f3759df
+const files = [
+    "tetris8",
+    "VIP連打",
+    "MiniAssembly",
+    "TetrisRust",
+    "TetrisRuby",
+    "TeraPad",
+    "PyongyangRacer",
+    "CFConventer",
+    "LeibnizPi",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+];

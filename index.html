@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DownloadPage</title>
+<style>
+/* ===== 全体スタイル ===== */
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid #dee2e6;
+    background-color: var(--header-bg);
+    transition: background-color 0.3s;
+}
+
+header h1 {
+    margin: 0;
+    color: var(--primary-color);
+    font-size: 2rem;
+}
+
+header img {
+    width: 80px;
+    cursor: pointer;
+}
+
+main {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.description {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+}
+
+/* フォーム */
+#filename-form {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+#filename {
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    font-size: 1rem;
+    outline: none;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+}
+
+#filename:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(13,110,253,0.2);
+}
+
+#open-btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    background-color: var(--primary-color);
+    color: var(--button-text);
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+#open-btn:hover {
+    background-color: var(--primary-hover);
+    transform: scale(1.05);
+}
+
+/* リスト風リンク */
+.link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.link-list li a {
+    display: block;
+    padding: 16px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    text-decoration: none;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.link-list li a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.link-list li a.folder {
+    border-left: 4px solid #ffc107;
+}
+
+.link-list li a .icon {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* トースト */
+#toast {
+    visibility: hidden;
+    min-width: 240px;
+    background-color: #343a40;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 12px 20px;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+#toast.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* T.A 表示 */
+#ta-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: #61dafb;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 998;
+    pointer-events: none;
+}
+
+#ta-message.show {
+    opacity: 1;
+}
+
+/* 横トグル（ライト/ダーク） */
+#theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+/* ===== カラーパレット ===== */
+:root {
+    --primary-color: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --button-text: #fff;
+    --text-color: #212529;
+    --text-secondary: #495057;
+    --input-bg: #fff;
+    --card-bg: #fff;
+    --card-border: #dee2e6;
+    --header-bg: #f8f9fa;
+}
+
+/* ダークモード */
+body.dark {
+    --primary-color: #61dafb;
+    --primary-hover: #21a1f1;
+    --button-text: #000;
+    --text-color: #f0f0f0;
+    --text-secondary: #ccc;
+    --input-bg: #222;
+    --card-bg: #2a2a2a;
+    --card-border: #444;
+    --header-bg: #1f1f1f;
+}
+
+/* ===== ページトップボタン ===== */
+#back-to-top {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--primary-color);
+    color: var(--button-text);
+    padding: 15px 20px;
+    border-radius: 50%;
+    font-size: 2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 1000;
+    border: none;
+    outline: none;
+}
+
+#back-to-top.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#back-to-top:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+#back-to-top:active {
+    transform: translateY(1px);
+}
+</style>
+</head>
+<body>
+
+<header>
+    <img src="TF.svg" alt="TF Logo" id="logo">
+    <h1>DowloadPage</h1>
+    <div id="theme-toggle">
+        <label><input type="checkbox" id="toggle-mode"> ダークモード</label>
+    </div>
+</header>
+
+<main>
+    <p class="description">DownloadPage file-list</p>
+
+    <form id="filename-form">
+        <input type="text" id="filename" placeholder="ファイル名を入力">
+        <button type="submit" id="open-btn">開く</button>
+    </form>
+
+    <ul class="link-list" id="link-container"></ul>
+</main>
+
+<div id="toast"></div>
+<div id="ta-message">T.A</div>
+
+<!-- ページトップボタン -->
+<button id="back-to-top" title="ページのトップへ">↑</button>
+
+<!-- file.js 読み込み -->
+<script src="file.js"></script>
+
+<script>
+const container = document.getElementById('link-container');
+const filenameInput = document.getElementById('filename');
+const form = document.getElementById('filename-form');
+const toast = document.getElementById('toast');
+const logo = document.getElementById('logo');
+const taMessage = document.getElementById('ta-message');
+const toggleMode = document.getElementById('toggle-mode');
+const backToTopButton = document.getElementById('back-to-top');
+
+const restrictedFiles = ['about.html','all.html'];
+
+// ファイルリスト生成
+files.forEach(f=>{
+    if(!f) return;
+    const li=document.createElement('li');
+    const isFolder=!f.includes('.');
+    const a=document.createElement('a');
+    a.href=isFolder?`${f}/index.html`:f;
+    a.className=isFolder?'folder':'file';
+    a.innerHTML=`<span class="icon">${isFolder?'📁':'📄'}</span>${f}`;
+    a.addEventListener('click',e=>{
+        e.preventDefault();
+        openFile(f);
+    });
+    li.appendChild(a);
+    container.appendChild(li);
+});
+
+// ファイル開く
+function openFile(name){
+    if(!name) return;
+    if(restrictedFiles.includes(name.toLowerCase())){
+        showToast('🚫 このページには直接アクセスできません');
+        return;
+    }
+    const path=name.includes('.')?name:`${name}/index.html`;
+    window.location.href=path;
+}
+
+// フォーム送信
+form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const fname=filenameInput.value.trim();
+    if(!fname){ alert('ファイル名を入力してください'); return; }
+    openFile(fname);
+});
+
+// トースト
+function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+// T.A 表示
+function showTA(){
+    taMessage.classList.add('show');
+    setTimeout(()=>taMessage.classList.remove('show'),2000);
+}
+
+// ロゴ操作
+logo.addEventListener('click',()=>showToast('🚫 無断コピーは禁止されています'));
+logo.addEventListener('dblclick',showTA);
+
+// ライト/ダーク切替
+toggleMode.addEventListener('change',e=>{
+    if(e.target.checked){
+        document.body.classList.add('dark');
+    } else {
+        document.body.classList.remove('dark');
+    }
+});
+
+// ページトップボタンの表示・非表示
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+        backToTopButton.classList.add('show');
+    } else {
+        backToTopButton.classList.remove('show');
+    }
+});
+
+// ページトップボタンのクリックイベント
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+</script>
+
+</body>
+</html>
